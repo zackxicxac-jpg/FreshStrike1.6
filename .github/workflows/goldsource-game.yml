@@ -1,0 +1,16 @@
+name: Build Goldsource Game
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Rename to Goldsource
+        run: |
+          sed -i 's/su\.venomxtreme\.freshstrike/com.goldsource.game/' app/build.gradle
+          sed -i 's/\(name="app_name">\)[^<]*/\1Goldsource/' app/src/main/res/values*/strings.xml
+      - run: bash gradlew assembleGitContinuous -Pfreshstrike.updateRepo=${{ github.repository }}
+      - uses: actions/upload-artifact@v4
+        with: { name: Goldsource-Game, path: app/build/outputs/apk/git/continuous/*.apk }
